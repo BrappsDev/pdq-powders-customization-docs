@@ -6,7 +6,7 @@
 <title>PDQ Powders — Odoo Guide</title>
 <meta name="description" content="How PDQ Powders' Odoo customizations work and how to use them.">
 <!-- maintained by the odoo-customization-docs skill; bump on every production push -->
-<meta name="docs-last-documented" content="2026-12-02">
+<meta name="docs-last-documented" content="2026-12-03">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@ mark{background:#ffe27a;padding:0 2px}
   <div class="masthead">
     <span class="brand">PDQ <em>Powders</em></span>
     <span class="sub">Odoo Customization Guide</span>
-    <span class="stamp" id="stamp">Updated 2026-12-02</span>
+    <span class="stamp" id="stamp">Updated 2026-12-03</span>
   </div>
 </header>
 
@@ -204,8 +204,11 @@ mark{background:#ffe27a;padding:0 2px}
     <ul>
       <li>On completion it posts a summary (components used, and where relevant the average stick weight) to the order and <b>clocks out everyone on that job</b>.</li>
       <li>Components that are not weighed show <span class="chip">From BoM</span>: they are used at the bill of materials amount unless you change it on the confirmation. A component added to the order by hand shows <span class="chip">From order</span> and is used at the order's own amount.</li>
-      <li>If an amount is more than was picked for that component, only the picked amount is used, as before. Weighed components still need their sample weights recorded first.</li>
-      <li>The final close-out of the order reconciles the rest, as before.</li>
+      <li>If you <b>type</b> an amount above what is picked and not yet used for that component, the run is refused with a message, e.g. <b>"Only 5,000 g of … is picked and not yet consumed; 5,200 g was entered. Pick more first or enter 5,000 g or less."</b> Nothing is booked; pick more first or enter a smaller amount. An amount you did not change is still capped at what was picked, as before. Weighed components still need their sample weights recorded first.</li>
+      <li><b>A component picked from more than one lot</b> completes normally. The lot picker on the confirmation decides which lot is used first; without a choice, lots are used in the order they were picked. A backorder uses only what is left of each lot, and the order's note lists every lot used.</li>
+      <li>The final close-out of the order reconciles the rest. <b>Remaining (based on avg)</b> starts from what is still in Pre-Production for this run, so on the last run of a backorder, powder used by earlier runs is not counted again: a correct count shows nothing unaccounted.</li>
+      <li>At close-out, a <b>shortfall</b> below the close-out threshold (3% unless changed in Settings) is scrapped automatically; at or above it, a note is required before it is scrapped. Counting <b>more</b> than expected shows <span class="chip">Surplus</span>: nothing is scrapped and the surplus is noted on the order.</li>
+      <li>If a close-out scrap fails, the message says which part was already recorded. The amounts lock so the retry uses the same numbers, and pressing Confirm again sends only the part that failed.</li>
       <li>Completing fewer than planned <b>without</b> a backorder needs a Warehouse Admin PIN.</li>
     </ul>
   </div>
@@ -247,6 +250,29 @@ mark{background:#ffe27a;padding:0 2px}
     <div class="lbl">Good to know</div>
     <ul>
       <li>Every action writes a log note on the record — employee, product, quantity, lot, and time — so there's a full audit trail.</li>
+      <li><b>Scrap from a manufacturing order</b> comes out of the lots picked for that order, oldest pick first, split over several lots if one does not hold it all. If a lot is chosen, only that lot is used.</li>
+      <li>A scrap that the lots cannot cover is <b>refused with a message</b> saying how much is there, e.g. <b>"Cannot scrap 900 g of … only 800 g in WH/Pre-Production across picked lots …"</b>. Nothing is recorded: no scrap order and no note. The same goes for Waste Processing and QC Failed scraps.</li>
+      <li>Scraps go to the scrap location chosen in Settings, or to the company's own scrap location when none is chosen.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Warehouse App settings</h3>
+    <div class="lbl">How to use it</div>
+    <ul>
+      <li><span class="chip">Settings</span> › <b>Warehouse App</b>:
+        <ul>
+          <li><b>Close-out unaccounted threshold (%)</b>, default 3;</li>
+          <li><b>Verification rows</b>, default 10;</li>
+          <li><b>Warehouse App scrap location</b>, which can be left empty;</li>
+          <li><b>Production Email</b> and <b>Shipping Email</b>.</li>
+        </ul>
+        Change a value and Save; the app picks it up the next time a screen opens.</li>
+    </ul>
+    <div class="lbl">Good to know</div>
+    <ul>
+      <li>The threshold must be above 0% and the verification rows at least 1; anything else is refused on save.</li>
+      <li>The notice for a new vendor shipping transfer goes to the <b>Production Email</b>. If that is empty, no notice is sent, so keep it filled in.</li>
     </ul>
   </div>
 </section>
@@ -288,7 +314,7 @@ mark{background:#ffe27a;padding:0 2px}
     <h3>The verification gate</h3>
     <div class="lbl">What it does</div>
     <ul>
-      <li>Verification needs <b>10 passing rows in a row</b>. If any row fails, the order is flagged <span class="chip">Admin authorization required</span> and <b>all further app processing on that order is blocked</b> until a Warehouse Admin enters their PIN.</li>
+      <li>Verification needs <b>10 passing rows in a row</b> (the number can be changed in Settings › Warehouse App). If any row fails, the order is flagged <span class="chip">Admin authorization required</span> and <b>all further app processing on that order is blocked</b> until a Warehouse Admin enters their PIN.</li>
     </ul>
     <div class="lbl">Good to know</div>
     <ul>
@@ -993,7 +1019,25 @@ mark{background:#ffe27a;padding:0 2px}
   <div class="log">
 
     <div class="log-entry">
-      <div class="log-date">2026-12-02 · PENDING PRODUCTION PUSH</div>
+      <div class="log-date">2026-12-03</div>
+      <h4>Completing runs picked from several lots; typed amounts booked as entered</h4>
+      <ul>
+        <li><b>Fixed — several lots.</b> Completing a run whose component was picked from two or more lots used to stop with "Multiple lots found". It now completes, using the lots in the order chosen in the lot picker (or the pick order), and a backorder uses only what is left of each lot. See §01.</li>
+        <li><b>Changed — typed amounts.</b> A component amount typed above what is picked and not yet used is now refused with a message, instead of being quietly booked lower. See §01.</li>
+      </ul>
+      <h4>Close-out counts what is really left; scraps that cannot be covered are refused</h4>
+      <ul>
+        <li><b>Fixed — close-out on a backorder.</b> The expected remaining now starts from what is still in Pre-Production, so powder used by earlier runs is no longer reported as unaccounted and scrapped. See §01.</li>
+        <li><b>Changed — surplus is never scrapped.</b> Counting more than expected at close-out is shown as a surplus and noted on the order instead of being scrapped.</li>
+        <li><b>Fixed — scraps that could not happen.</b> A scrap the picked lots cannot cover used to fail silently while the order said "scrap processed". It is now refused with a message saying how much is there, and nothing is recorded. Scrap from an order is taken from its picked lots, oldest first, across several lots if needed. Waste Processing and QC Failed scraps are checked the same way.</li>
+        <li><b>New — Warehouse App settings.</b> The close-out threshold (3%), the number of verification rows (10) and the scrap location can now be changed in Settings. A new vendor shipping transfer notice is sent only when the Production Email is filled in. See §01.</li>
+        <li><b>Fixed — searching the Manufacturing list.</b> Typing in the search no longer blanks the screen when a listed product has no Internal Reference.</li>
+        <li><b>Changed — completion note.</b> The order's completion note shows the amounts used as plain rounded numbers with their unit, e.g. "3,600 g".</li>
+      </ul>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">2026-12-02</div>
       <h4>Warehouse app: safer errors and PINs</h4>
       <ul>
         <li><b>Fixed — failed actions leave nothing behind.</b> When the app shows an error, nothing from that attempt stays in Odoo, so a retry no longer creates a second transfer. The message gives the reason in plain words. See §01.</li>
