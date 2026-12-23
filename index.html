@@ -6,7 +6,7 @@
 <title>PDQ Powders — Odoo Guide</title>
 <meta name="description" content="How PDQ Powders' Odoo customizations work and how to use them.">
 <!-- maintained by the odoo-customization-docs skill; bump on every production push -->
-<meta name="docs-last-documented" content="2026-12-22">
+<meta name="docs-last-documented" content="2026-12-23">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@ mark{background:#ffe27a;padding:0 2px}
   <div class="masthead">
     <span class="brand">PDQ <em>Powders</em></span>
     <span class="sub">Odoo Customization Guide</span>
-    <span class="stamp" id="stamp">Updated 2026-12-22</span>
+    <span class="stamp" id="stamp">Updated 2026-12-23</span>
   </div>
 </header>
 
@@ -509,6 +509,7 @@ mark{background:#ffe27a;padding:0 2px}
       <li>The change is refused, and <b>nothing</b> changes, when a component order is already <b>done</b>, its pick ticket has been <b>validated</b>, or it also feeds another order. The message names the order or pick ticket in the way.</li>
       <li>If this order's own pick ticket was already validated, it is left as is: after a decrease the extra components stay in Pre-Production.</li>
       <li>The sale order's quantity is not changed. Batch production records already printed are not reprinted.</li>
+      <li><b>Update BoM</b> (shown on an order after its bill of materials was edited) changes each component's pick ticket line in that component's own unit. A vitamin measured in <b>mg</b> grows its existing mg line by the right number of mg; it no longer gets a second line in g. The new amounts are exactly what a new order would get from the bill of materials.</li>
     </ul>
   </div>
 </section>
@@ -1066,6 +1067,15 @@ mark{background:#ffe27a;padding:0 2px}
   <p class="sec-lede">What changed on each production update, newest first.</p>
 
   <div class="log">
+
+    <div class="log-entry">
+      <div class="log-date">2026-12-23</div>
+      <h4>Update BoM keeps mg components in mg</h4>
+      <ul>
+        <li><b>Fixed — Update BoM on mg components.</b> After a bill of materials change, Update BoM added a second pick ticket line for components measured in mg (e.g. vitamins on a product stocked in g), with the mg difference recorded as grams: 1000 times too much. The existing mg line now grows by the right amount instead, and the new component amounts match the bill of materials exactly. See §03.</li>
+        <li>Pick tickets that already have the wrong amounts are not changed by this update; they need correcting by hand.</li>
+      </ul>
+    </div>
 
     <div class="log-entry">
       <div class="log-date">2026-12-22</div>
