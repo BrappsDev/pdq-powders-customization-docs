@@ -509,23 +509,7 @@ mark{background:#ffe27a;padding:0 2px}
       <li>The change is refused, and <b>nothing</b> changes, when a component order is already <b>done</b>, its pick ticket has been <b>validated</b>, or it also feeds another order. The message names the order or pick ticket in the way.</li>
       <li>If this order's own pick ticket was already validated, it is left as is: after a decrease the extra components stay in Pre-Production.</li>
       <li>The sale order's quantity is not changed. Batch production records already printed are not reprinted.</li>
-      <li><b>Update BoM</b> (shown on an order after its bill of materials was edited) changes each component's pick ticket line in that component's own unit. A vitamin measured in <b>mg</b> grows its existing mg line by the right number of mg; it no longer gets a second line in g. The new amounts are exactly what a new order would get from the bill of materials, rounded to the scale (next card).</li>
-    </ul>
-  </div>
-
-  <div class="card hot">
-    <h3>Component weights rounded to the scale</h3>
-    <div class="lbl">What it does</div>
-    <ul>
-      <li>Every component measured by weight asks for an amount the scale can weigh: <b>2 kg and over</b> to the nearest <b>0.05 kg</b> (up or down), <b>under 2 kg</b> always <b>up</b> to the next <b>0.1 g</b>, so a micronutrient is never short.</li>
-      <li>The rounded amount is the real amount: the pick ticket, the reservation, what the order uses and the Batch Production Record all carry it. Example: 81.774 kg of creatine becomes 81.75 kg; 80.933 g of BioPerine becomes 81.0 g; 5.431 g of vitamin K2 becomes 5.5 g.</li>
-      <li>Applies when an order is created, when its quantity is changed, when <b>Update BoM</b> runs and when an order is split. The amount is worked out again from the bill of materials each time, so changing a quantity back and forth always lands on the same rounded amount.</li>
-    </ul>
-    <div class="lbl">Good to know</div>
-    <ul>
-      <li>Components counted in units (bags, labels) are not rounded.</li>
-      <li>Orders that already existed before this update keep their amounts until their quantity is changed, Update BoM runs or they are split.</li>
-      <li>Split batches each round their own amounts, so together they can come to slightly more than the original order.</li>
+      <li><b>Update BoM</b> (shown on an order after its bill of materials was edited) changes each component's pick ticket line in that component's own unit. A vitamin measured in <b>mg</b> grows its existing mg line by the right number of mg; it no longer gets a second line in g. The new amounts are exactly what a new order would get from the bill of materials.</li>
     </ul>
   </div>
 </section>
@@ -588,11 +572,14 @@ mark{background:#ffe27a;padding:0 2px}
     <h3>How the ingredient amounts read</h3>
     <div class="lbl">What it does</div>
     <ul>
-      <li>Each ingredient's demand is broken into full packages plus a partial, per lot — e.g. <span class="chip">4 @ 25 Kg</span> and <span class="chip">1 @ 10.03 Kg</span> — using the package size on the product.</li>
+      <li>Each ingredient's demand is broken into full packages plus a partial, per lot — e.g. <span class="chip">4 @ 25 Kg</span> and <span class="chip">1 @ 10.05 Kg</span> — using the package size on the product.</li>
+      <li><b>Full packages</b> print their exact size, to two decimals: <span class="chip">4 @ 22.68 Kg</span>. <b>Loose</b> amounts print as the scale can weigh them: <b>2 kg and over</b> to the nearest <b>0.05 kg</b>, <b>under 2 kg</b> always <b>up</b> to the next <b>0.1 g</b>. So 4.68 kg loose prints <span class="chip">1 @ 4.70 Kg</span>.</li>
+      <li>In the blending table, each ingredient's amount is the total of its weighing lines as printed.</li>
     </ul>
     <div class="lbl">Good to know</div>
     <ul>
       <li>Amounts under 2 kg print in grams with a bold <b>(GRAMS)</b> flag; heavier amounts in kilograms. No thousands commas.</li>
+      <li>The rounding is only on the printed record. The order, the pick ticket and what is consumed keep their exact amounts. An ingredient with no package size counts as loose.</li>
       <li>Lots and quantities come from the <b>completed pick ticket</b>. Actual weights, container numbers, and sign-offs are left blank to fill in by hand.</li>
     </ul>
   </div>
@@ -1086,9 +1073,9 @@ mark{background:#ffe27a;padding:0 2px}
 
     <div class="log-entry">
       <div class="log-date">2026-12-29</div>
-      <h4>Component weights rounded to the scale</h4>
+      <h4>Batch record rounds loose amounts to the scale</h4>
       <ul>
-        <li><b>New — scale rounding.</b> Component amounts by weight are rounded to what the scale can weigh: 2 kg and over to the nearest 0.05 kg, under 2 kg up to the next 0.1 g. Pick tickets, reservation, consumption and the Batch Production Record follow it. See §03.</li>
+        <li><b>Changed — Weighing and Blending record.</b> Loose amounts print as the scale can weigh them: 2 kg and over to the nearest 0.05 kg, under 2 kg up to the next 0.1 g. Full packages print their exact size. Only the printed record is rounded; orders, pick tickets and what is consumed keep their exact amounts. See §04.</li>
       </ul>
     </div>
 
